@@ -16,7 +16,6 @@ const initialFamilyState = {
     whatsapp: "",
     email: "",
     address: "",
-    addressOther: "",
     gsDivision: "",
     monthlyAmount: "",
     headOccupation: "",
@@ -243,7 +242,7 @@ export default function AddFamily() {
             )}
 
             <form onSubmit={handleSubmit} onKeyDown={(e) => {
-                if (e.key === "Enter") {
+                if (e.key === "Enter" && e.target.tagName !== "TEXTAREA") {
                     e.preventDefault();
                 }
             }} className="space-y-8">
@@ -599,46 +598,20 @@ export default function AddFamily() {
                                     />
                                 </div>
 
-                                {/* Address Dropdown */}
+                                {/* Address */}
                                 <div>
                                     <label className="block font-medium mb-1">
                                         Address / Area
                                     </label>
-
-                                    <select
-                                        className="input"
+                                    <textarea
+                                        className="input w-full"
+                                        rows="3"
+                                        placeholder="Enter Address"
                                         value={family.address}
                                         onChange={(e) =>
-                                            setFamily({...family, address: e.target.value})
+                                            setFamily({...family, address: e.target.value.toUpperCase()})
                                         }
-                                    >
-                                        <option value="">Select Address</option>
-                                        <option>ZAVIYA LANE, MATTAKKULIYA, COLOMBO 15</option>
-                                        <option>ST. MARY'S ROAD, MATTAKKULIYA, COLOMBO 15</option>
-                                        <option>ST. MARY'S LANE, MATTAKKULIYA, COLOMBO 15</option>
-                                        <option>MATTAKKULIYA CENTRE ROAD, COLOMBO 15</option>
-                                        <option>MATTAKKULIYA FARM ROAD, COLOMBO 15</option>
-                                        <option>MATTAKKULIYA CHURCH ROAD, COLOMBO 15</option>
-                                        <option>VYSTWYKE ROAD, MATTAKKULIYA, COLOMBO 15</option>
-                                        <option>KELANI GANGA MILL ROAD, MATTAKKULIYA, COLOMBO 15</option>
-                                        <option>FRANSEWATTE LANE, MATTAKKULIYA, COLOMBO 15</option>
-                                        <option>RODRIGO PLACE, MATTAKKULIYA, COLOMBO 15</option>
-                                        <option>CHURCH LANE, MATTAKKULIYA, COLOMBO 15</option>
-                                        <option>MATTAKKULIYA, COLOMBO 15</option>
-
-                                        <option>Other</option>
-                                    </select>
-
-                                    {family.address === "Other" && (
-                                        <input
-                                            className="input mt-2"
-                                            placeholder="Enter Address"
-                                            value={family.addressOther || ""}
-                                            onChange={(e) =>
-                                                setFamily({...family, addressOther: e.target.value.toUpperCase()})
-                                            }
-                                        />
-                                    )}
+                                    />
                                 </div>
 
                             </div>

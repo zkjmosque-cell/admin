@@ -31,7 +31,13 @@ export default function ViewSingleFamily() {
         const fetchFamily = async () => {
             try {
                 const res = await API.get(`/families/${familyId}`);
-                setFamily(res.data.family);
+                const fetchedFamily = res.data.family;
+                setFamily({
+                    ...fetchedFamily,
+                    address: fetchedFamily.address === "Other" && fetchedFamily.addressOther
+                        ? fetchedFamily.addressOther
+                        : fetchedFamily.address || ""
+                });
                 setColor(res.data.family.color || ["green"]);
                 setMembers((res.data.members || []).map(member => ({
                     ...member,
@@ -320,11 +326,9 @@ export default function ViewSingleFamily() {
         setSaving(true);
         try {
 
-            const finalAddress = family.address === "Other" ? family.addressOther : family.address;
-
             await API.put(`/families/${family._id}`, {
                 ...family, color, // 🔥 ADD THIS
-                address: finalAddress, headDisabilityDetails: family.headDisability ? family.headDisabilityDetails : ""
+                address: family.address || "", headDisabilityDetails: family.headDisability ? family.headDisabilityDetails : ""
             });
 
             await Promise.all(members.map(member => {
@@ -553,35 +557,14 @@ export default function ViewSingleFamily() {
                     {/* Address */}
                     <div>
                         <label className="block font-medium mb-1">Address</label>
-                        <select
-                            className="input"
+                        <textarea
+                            className="input w-full"
+                            rows="3"
+                            placeholder="Enter Address"
                             disabled={!editMode}
                             value={family.address || ""}
-                            onChange={(e) => setFamily({...family, address: e.target.value})}
-                        >
-                            <option value="">Select Address</option>
-                            <option>ZAVIYA LANE, MATTAKKULIYA, COLOMBO 15</option>
-                            <option>ST. MARY'S ROAD, MATTAKKULIYA, COLOMBO 15</option>
-                            <option>ST. MARY'S LANE, MATTAKKULIYA, COLOMBO 15</option>
-                            <option>MATTAKKULIYA CENTRE ROAD, COLOMBO 15</option>
-                            <option>MATTAKKULIYA FARM ROAD, COLOMBO 15</option>
-                            <option>MATTAKKULIYA CHURCH ROAD, COLOMBO 15</option>
-                            <option>VYSTWYKE ROAD, MATTAKKULIYA, COLOMBO 15</option>
-                            <option>KELANI GANGA MILL ROAD, MATTAKKULIYA, COLOMBO 15</option>
-                            <option>FRANSEWATTE LANE, MATTAKKULIYA, COLOMBO 15</option>
-                            <option>RODRIGO PLACE, MATTAKKULIYA, COLOMBO 15</option>
-                            <option>CHURCH LANE, MATTAKKULIYA, COLOMBO 15</option>
-                            <option>MATTAKKULIYA, COLOMBO 15</option>
-
-                            <option>Other</option>
-                        </select>
-
-                        {editMode && family.address === "Other" && (<input
-                                className="input mt-2"
-                                placeholder="Enter Address"
-                                value={family.addressOther || ""}
-                                onChange={(e) => setFamily({...family, addressOther: e.target.value})}
-                            />)}
+                            onChange={(e) => setFamily({...family, address: e.target.value.toUpperCase()})}
+                        />
                     </div>
 
                     {/* Head Occupation */}
